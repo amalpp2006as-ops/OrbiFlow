@@ -73,8 +73,8 @@
 <a href="{% url 'employees-list' %}" class="{% if url_name == 'employees-list' or url_name == 'add-employee' %}active{% endif %}">
     <i class="fa fa-users me-2"></i>Employees
 </a>
-<a href="#" data-soon="Careers & Hiring">
-    <i class="fa fa-bullhorn me-2"></i>Careers
+<a href="{% url 'owner-careers' %}" class="{% if url_name == 'owner-careers' %}active{% endif %}">
+    <i class="fa fa-briefcase me-2"></i>Careers
 </a>
 
 <div class="of-nav-group">Operations</div>
@@ -89,8 +89,8 @@
 </a>
 
 <div class="of-nav-group">System</div>
-<a href="#" data-soon="AI Assistant">
-    <i class="fa fa-bolt me-2"></i>AI Assistant
+<a href="{% url 'owner-ai-assistant' %}" class="{% if url_name == 'owner-ai-assistant' %}active{% endif %}">
+    <i class="fa fa-robot me-2"></i>AI Assistant
 </a>
 <a href="{% url 'owner-settings' %}" class="{% if url_name == 'owner-settings' %}active{% endif %}">
         <i class="fa fa-cog me-2"></i>Settings

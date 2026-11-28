@@ -31,6 +31,11 @@ from django.views.decorators.http import require_POST
 from .models import Company, Department, Customer
 
 
+from django.db.models import Q
+from django.shortcuts import get_object_or_404, redirect, render
+from django.contrib import messages
+from careers.models import JobVacancy, JobApplication
+
 User = get_user_model()
 
 
@@ -1556,4 +1561,80 @@ def owner_settings(request):
 
     return render(request, 'organization/dashboard/settings.html', {
         'company': company,
+    })
+
+@login_required
+def owner_careers(request):
+    if getattr(request.user, 'role', '') != 'BUSINESS_OWNER':
+        return redirect('dashboard')
+
+    company = request.user.company
+    departments = Department.objects.filter(company=company)
+    vacancies = JobVacancy.objects.filter(
+        Q(department__company=company) | Q(created_by__company=company)
+    ).select_related('department').distinct()
+    applications = JobApplication.objects.filter(
+        vacancy__in=vacancies
+    ).select_related('vacancy')
+
+    if request.method == 'POST':
+        action = request.POST.get('action')
+
+        if action == 'create_vacancy':
+            dept_id = request.POST.get('department')
+            department = departments.filter(id=dept_id).first() if dept_id else None
+            JobVacancy.objects.create(
+                title=request.POST.get('title', '').strip(),
+                department=department,
+                description=request.POST.get('description', '').strip(),
+                responsibilities=request.POST.get('responsibilities', '').strip(),
+                qualifications=request.POST.get('qualifications', '').strip(),
+                skills=request.POST.get('skills', '').strip(),
+                experience=request.POST.get('experience', '').strip(),
+                employment_type=request.POST.get('employment_type', 'full_time'),
+                salary_range=request.POST.get('salary_range', '').strip(),
+                location=request.POST.get('location', '').strip(),
+                openings=int(request.POST.get('openings') or 1),
+                deadline=request.POST.get('deadline'),
+                is_published=request.POST.get('is_published') == 'on',
+                created_by=request.user,
+            )
+            messages.success(request, 'Job vacancy created successfully.')
+            return redirect('owner-careers')
+
+        elif action == 'toggle_publish':
+            vacancy = get_object_or_404(vacancies, id=request.POST.get('vacancy_id'))
+            vacancy.is_published = not vacancy.is_published
+            vacancy.save(update_fields=['is_published'])
+            messages.success(request, f'Updated status for {vacancy.title}.')
+            return redirect('owner-careers')
+
+        elif action == 'update_status':
+            application = get_object_or_404(applications, id=request.POST.get('application_id'))
+            new_status = request.POST.get('status')
+            valid_statuses = dict(JobApplication.STATUS_CHOICES).keys()
+            if new_status in valid_statuses:
+                application.status = new_status
+                application.save(update_fields=['status'])
+                messages.success(request, f'Updated {application.full_name} to {application.get_status_display()}.')
+            return redirect('owner-careers')
+
+    return render(request, 'organization/dashboard/careers.html', {
+        'company': company,
+        'departments': departments,
+        'vacancies': vacancies,
+        'applications': applications,
+        'employment_types': JobVacancy.EMPLOYMENT_TYPES,
+        'status_choices': JobApplication.STATUS_CHOICES,
+        'published_count': vacancies.filter(is_published=True).count(),
+        'shortlisted_count': applications.filter(status__in=['shortlisted', 'interview_scheduled', 'selected', 'hired']).count(),
+    })
+
+@login_required
+def owner_ai_assistant(request):
+    if getattr(request.user, 'role', '') != 'BUSINESS_OWNER':
+        return redirect('dashboard')
+
+    return render(request, 'organization/dashboard/ai_assistant.html', {
+        'company': request.user.company,
     })
