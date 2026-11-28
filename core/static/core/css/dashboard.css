@@ -95,7 +95,7 @@ body {
 
 .dashboard-sidebar a:hover,
 .dashboard-sidebar a.active {
-    color: #1d2537;
+    color: #8fa4d1;
     background: linear-gradient(110deg, rgba(89, 133, 207, .30), rgba(78, 112, 169, .15));
     border-color: rgba(139, 177, 245, .25);
     transform: translateX(2px);

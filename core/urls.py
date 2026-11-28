@@ -26,4 +26,6 @@ urlpatterns = [
 
     # User Logout
     path('logout/', views.logout_view, name='logout'),
+
+    path('ai/chat/', views.ai_assistant_chat, name='ai-assistant-chat'),
 ]

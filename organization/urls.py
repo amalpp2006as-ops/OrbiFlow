@@ -40,6 +40,6 @@ urlpatterns = [
     path('reports/', views.owner_reports, name='owner-reports'),
     path('settings/', views.owner_settings, name='owner-settings'),
 
-    path('ai/chat/', views.ai_assistant_chat, name='ai-assistant-chat'),
+
 
 ]
