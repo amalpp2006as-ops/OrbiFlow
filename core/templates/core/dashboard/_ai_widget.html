@@ -1,0 +1,283 @@
+<style>
+    .of-ai-fab {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        background: #8EACF5;
+        color: #0F172A;
+        border: none;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+        font-size: 22px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        z-index: 1050;
+        transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .of-ai-fab:hover {
+        transform: scale(1.08);
+        background: #AFC5FA;
+    }
+    .of-ai-box {
+        position: fixed;
+        bottom: 92px;
+        right: 24px;
+        width: 350px;
+        max-width: calc(100vw - 32px);
+        height: 470px;
+        background: #0F172A;
+        border: 1px solid #30415C;
+        border-radius: 16px;
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+        display: none;
+        flex-direction: column;
+        overflow: hidden;
+        z-index: 1050;
+        color: #F8FAFC;
+    }
+    .of-ai-box.open {
+        display: flex;
+    }
+    .of-ai-head {
+        background: #0f1823;
+        padding: 14px 16px;
+        border-bottom: 1px solid #30415C;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .of-ai-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: #F8FAFC;
+    }
+    .of-ai-role {
+        font-size: 11px;
+        color: #8EACF5;
+    }
+    .of-ai-icon-btn {
+        background: transparent;
+        border: 1px solid #30415C;
+        color: #AAB8CC;
+        border-radius: 8px;
+        width: 32px;
+        height: 32px;
+        cursor: pointer;
+        transition: transform 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+    .of-ai-icon-btn:hover, .of-ai-icon-btn.active {
+        transform: scale(1.06);
+        border-color: #8EACF5;
+        color: #8EACF5;
+    }
+    .of-ai-messages {
+        flex: 1;
+        padding: 14px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        font-size: 13px;
+    }
+    .of-ai-msg {
+        padding: 10px 13px;
+        border-radius: 12px;
+        max-width: 85%;
+        line-height: 1.45;
+    }
+    .of-ai-msg.bot {
+        background: #19273D;
+        border: 1px solid #30415C;
+        align-self: flex-start;
+        color: #F8FAFC;
+    }
+    .of-ai-msg.user {
+        background: #8EACF5;
+        color: #0F172A;
+        font-weight: 600;
+        align-self: flex-end;
+    }
+    .of-ai-foot {
+        padding: 10px;
+        background: #0f1823;
+        border-top: 1px solid #30415C;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+    }
+    .of-ai-input {
+        flex: 1;
+        background: #16263D;
+        border: 1px solid #30415C;
+        color: #F8FAFC;
+        border-radius: 10px;
+        padding: 8px 12px;
+        font-size: 13px;
+        outline: none;
+    }
+    .of-ai-input:focus {
+        border-color: #8EACF5;
+    }
+    .of-ai-send {
+        background: #8EACF5;
+        color: #0F172A;
+        border: none;
+        border-radius: 10px;
+        padding: 8px 13px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: transform 0.2s ease;
+    }
+    .of-ai-send:hover {
+        transform: scale(1.05);
+    }
+</style>
+
+<button type="button" class="of-ai-fab" id="ofAiToggle" title="OrbiFlow AI Assistant">
+    <i class="fa fa-robot"></i>
+</button>
+
+<div class="of-ai-box" id="ofAiBox">
+    <div class="of-ai-head">
+        <div>
+            <div class="of-ai-title">OrbiFlow AI</div>
+            <div class="of-ai-role">{{ request.user.role|default:"USER" }} Workspace</div>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="button" class="of-ai-icon-btn active" id="ofVoiceOutBtn" title="Toggle Voice Reply">
+                <i class="fa fa-volume-up"></i>
+            </button>
+            <button type="button" class="of-ai-icon-btn" id="ofAiClose" title="Close">
+                <i class="fa fa-times"></i>
+            </button>
+        </div>
+    </div>
+
+    <div class="of-ai-messages" id="ofAiMessages">
+        <div class="of-ai-msg bot">
+            Hi {{ request.user.get_full_name|default:request.user.username }}! Ask me anything about your workspace, or tap the mic to speak.
+        </div>
+    </div>
+
+    <div class="of-ai-foot">
+        <button type="button" class="of-ai-icon-btn" id="ofMicBtn" title="Voice Input">
+            <i class="fa fa-microphone"></i>
+        </button>
+        <input type="text" id="ofAiInput" class="of-ai-input" placeholder="Ask or use mic...">
+        <button type="button" class="of-ai-send" id="ofAiSend">
+            <i class="fa fa-paper-plane"></i>
+        </button>
+    </div>
+</div>
+
+<script>
+(function () {
+    const toggleBtn = document.getElementById('ofAiToggle');
+    const closeBtn = document.getElementById('ofAiClose');
+    const box = document.getElementById('ofAiBox');
+    const messages = document.getElementById('ofAiMessages');
+    const input = document.getElementById('ofAiInput');
+    const sendBtn = document.getElementById('ofAiSend');
+    const micBtn = document.getElementById('ofMicBtn');
+    const voiceOutBtn = document.getElementById('ofVoiceOutBtn');
+
+    let voiceReplyEnabled = true;
+
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    function addMsg(text, sender) {
+        const div = document.createElement('div');
+        div.className = 'of-ai-msg ' + sender;
+        div.textContent = text;
+        messages.appendChild(div);
+        messages.scrollTop = messages.scrollHeight;
+    }
+
+    function speakText(text) {
+        if (!voiceReplyEnabled || !('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'en-US';
+        window.speechSynthesis.speak(utterance);
+    }
+
+    async function sendMessage(text) {
+        const clean = text.trim();
+        if (!clean) return;
+        addMsg(clean, 'user');
+        input.value = '';
+
+        try {
+            const res = await fetch("{% url 'ai-assistant-chat' %}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: JSON.stringify({ message: clean })
+            });
+            const data = await res.json();
+            const reply = data.reply || 'No response available.';
+            addMsg(reply, 'bot');
+            speakText(reply);
+        } catch (err) {
+            addMsg('Connection error. Please try again.', 'bot');
+        }
+    }
+
+    toggleBtn.addEventListener('click', () => box.classList.toggle('open'));
+    closeBtn.addEventListener('click', () => box.classList.remove('open'));
+    sendBtn.addEventListener('click', () => sendMessage(input.value));
+    input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') sendMessage(input.value);
+    });
+
+    voiceOutBtn.addEventListener('click', () => {
+        voiceReplyEnabled = !voiceReplyEnabled;
+        voiceOutBtn.classList.toggle('active', voiceReplyEnabled);
+        if (!voiceReplyEnabled && 'speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+        }
+    });
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRecognition) {
+        const recognition = new SpeechRecognition();
+        recognition.lang = 'en-US';
+        recognition.interimResults = false;
+
+        micBtn.addEventListener('click', () => {
+            micBtn.classList.add('active');
+            recognition.start();
+        });
+
+        recognition.onresult = (event) => {
+            const transcript = event.results[0][0].transcript;
+            micBtn.classList.remove('active');
+            sendMessage(transcript);
+        };
+
+        recognition.onerror = () => micBtn.classList.remove('active');
+        recognition.onend = () => micBtn.classList.remove('active');
+    } else {
+        micBtn.style.display = 'none';
+    }
+})();
+</script>
