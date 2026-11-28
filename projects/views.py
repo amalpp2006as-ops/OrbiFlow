@@ -13,6 +13,22 @@ from .forms import ProjectRequestForm
 from .decorators import employee_company_required
 from .utils import validate_project_attachments
 
+from organization.models import CustomerRelationship
+from .models import Project
+from .decorators import customer_required
+
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth.decorators import login_required
+from django.views.decorators.http import require_POST
+from django.contrib import messages
+from django.contrib.auth import get_user_model
+from django.utils import timezone
+from django.db import transaction
+from organization.models import Department
+from .models import ProjectRequest, ProjectRequestActivity, Project
+
+from .models import ProjectRequest, ProjectRequestActivity, Project, Task
+
 
 @employee_company_required
 def request_project(request):
@@ -100,3 +116,338 @@ def my_project_requests(request):
         'projects/my_requests.html',
         {'project_requests': project_requests}
     )
+
+@customer_required
+def customer_projects(request):
+
+    customer_company_ids = CustomerRelationship.objects.filter(
+        customer=request.user
+    ).values_list('company_id', flat=True)
+
+    if request.user.company_id:
+        customer_company_ids = list(customer_company_ids)
+
+        if request.user.company_id not in customer_company_ids:
+            customer_company_ids.append(request.user.company_id)
+
+    projects = Project.objects.filter(
+        customer=request.user,
+        company_id__in=customer_company_ids
+    ).select_related(
+        'company',
+        'department',
+        'project_manager'
+    )
+
+    return render(
+        request,
+        'projects/customer_projects.html',
+        {'projects': projects}
+    )
+
+@login_required
+def owner_projects_hub(request):
+    if request.user.role != 'BUSINESS_OWNER':
+        return redirect('dashboard-redirect')
+
+    User = get_user_model()
+    company = request.user.company
+
+    project_requests = ProjectRequest.objects.filter(
+        company=company
+    ).select_related('requested_by', 'department').order_by('-created_at')
+
+    projects = Project.objects.filter(
+        company=company
+    ).select_related('customer', 'department', 'project_manager').order_by('-created_at')
+
+    departments = Department.objects.filter(
+        company=company,
+        is_active=True
+    ).order_by('name')
+
+    managers = User.objects.filter(
+        company=company,
+        role='MANAGER',
+        is_active=True
+    ).order_by('first_name', 'username')
+
+    return render(request, 'projects/owner_projects_hub.html', {
+        'project_requests': project_requests,
+        'projects': projects,
+        'departments': departments,
+        'managers': managers,
+        'pending_requests_count': project_requests.filter(status__in=['PENDING', 'UNDER_REVIEW', 'MORE_INFO']).count(),
+        'active_projects_count': projects.filter(status__in=['NOT_STARTED', 'IN_PROGRESS']).count(),
+        'completed_projects_count': projects.filter(status='COMPLETED').count(),
+        'total_projects_count': projects.count(),
+        'status_choices': Project.STATUS_CHOICES,
+        'priority_choices': ProjectRequest.PRIORITY_CHOICES,
+    })
+
+
+@login_required
+def review_project_request(request, request_id):
+    if request.user.role != 'BUSINESS_OWNER':
+        return redirect('dashboard-redirect')
+
+    User = get_user_model()
+    company = request.user.company
+
+    project_request = get_object_or_404(
+        ProjectRequest.objects.select_related('requested_by', 'department', 'assigned_reviewer'),
+        id=request_id,
+        company=company
+    )
+
+    departments = Department.objects.filter(company=company, is_active=True).order_by('name')
+    managers = User.objects.filter(company=company, role='MANAGER', is_active=True).order_by('first_name', 'username')
+
+    if request.method == 'POST':
+        action = request.POST.get('action')
+        review_note = request.POST.get('review_note', '').strip()
+
+        if action == 'convert':
+            if hasattr(project_request, 'official_project'):
+                messages.error(request, 'This request has already been converted into an official project.')
+                return redirect('projects:owner-projects-hub')
+
+            department_id = request.POST.get('department')
+            manager_id = request.POST.get('project_manager')
+            start_date = request.POST.get('start_date') or project_request.estimated_start_date
+            deadline = request.POST.get('deadline') or project_request.expected_completion_date
+
+            department = Department.objects.filter(id=department_id, company=company).first() if department_id else project_request.department
+            manager = User.objects.filter(id=manager_id, company=company, role='MANAGER').first() if manager_id else None
+
+            with transaction.atomic():
+                Project.objects.create(
+                    company=company,
+                    customer=project_request.requested_by if project_request.requested_by.role == 'CUSTOMER' else None,
+                    project_request=project_request,
+                    department=department,
+                    title=project_request.title,
+                    description=project_request.description,
+                    project_manager=manager,
+                    created_by=request.user,
+                    status='NOT_STARTED',
+                    priority=project_request.priority,
+                    start_date=start_date or None,
+                    deadline=deadline or None,
+                )
+
+                project_request.status = 'CONVERTED'
+                project_request.assigned_reviewer = request.user
+                project_request.review_note = review_note
+                project_request.reviewed_at = timezone.now()
+                project_request.save()
+
+                ProjectRequestActivity.objects.create(
+                    project_request=project_request,
+                    performed_by=request.user,
+                    action='Converted to Official Project',
+                    description=review_note or 'Approved by Business Owner and converted to an official company project.'
+                )
+
+            messages.success(request, f'"{project_request.title}" is now an official company project.')
+            return redirect('projects:owner-projects-hub')
+
+        elif action in ['UNDER_REVIEW', 'MORE_INFO', 'REJECTED']:
+            project_request.status = action
+            project_request.assigned_reviewer = request.user
+            project_request.review_note = review_note
+            project_request.reviewed_at = timezone.now()
+            project_request.save()
+
+            ProjectRequestActivity.objects.create(
+                project_request=project_request,
+                performed_by=request.user,
+                action=f'Status Updated to {project_request.get_status_display()}',
+                description=review_note or f'Status changed to {project_request.get_status_display()}.'
+            )
+
+            messages.success(request, f'Request status updated to {project_request.get_status_display()}.')
+            return redirect('projects:review-project-request', request_id=project_request.id)
+
+    return render(request, 'projects/review_project_request.html', {
+        'project_request': project_request,
+        'attachments': project_request.attachments.all(),
+        'activities': project_request.activities.select_related('performed_by').all(),
+        'departments': departments,
+        'managers': managers,
+    })
+
+
+@login_required
+@require_POST
+def update_project_status(request, project_id):
+    if request.user.role != 'BUSINESS_OWNER':
+        return redirect('dashboard-redirect')
+
+    project = get_object_or_404(Project, id=project_id, company=request.user.company)
+    new_status = request.POST.get('status')
+    valid_statuses = [choice[0] for choice in Project.STATUS_CHOICES]
+
+    if new_status in valid_statuses:
+        project.status = new_status
+        project.save(update_fields=['status', 'updated_at'])
+        messages.success(request, f'"{project.title}" status updated to {project.get_status_display()}.')
+
+    return redirect('projects:owner-projects-hub')
+
+
+@login_required
+@require_POST
+def create_official_project(request):
+    if request.user.role != 'BUSINESS_OWNER':
+        return redirect('dashboard-redirect')
+
+    User = get_user_model()
+    company = request.user.company
+
+    title = request.POST.get('title', '').strip()
+    description = request.POST.get('description', '').strip()
+    department_id = request.POST.get('department')
+    manager_id = request.POST.get('project_manager')
+    priority = request.POST.get('priority', 'MEDIUM')
+    start_date = request.POST.get('start_date') or None
+    deadline = request.POST.get('deadline') or None
+
+    if not title or not description:
+        messages.error(request, 'Project title and description are required.')
+        return redirect('projects:owner-projects-hub')
+
+    department = Department.objects.filter(id=department_id, company=company).first() if department_id else None
+    manager = User.objects.filter(id=manager_id, company=company, role='MANAGER').first() if manager_id else None
+
+    Project.objects.create(
+        company=company,
+        department=department,
+        title=title,
+        description=description,
+        project_manager=manager,
+        created_by=request.user,
+        priority=priority,
+        start_date=start_date,
+        deadline=deadline,
+    )
+
+    messages.success(request, f'Project "{title}" created successfully.')
+    return redirect('projects:owner-projects-hub')
+
+@login_required
+def owner_tasks_board(request):
+    if request.user.role != 'BUSINESS_OWNER':
+        return redirect('dashboard-redirect')
+
+    User = get_user_model()
+    company = request.user.company
+
+    tasks = Task.objects.filter(
+        company=company
+    ).select_related('project', 'department', 'assigned_to').order_by('-created_at')
+
+    selected_project = request.GET.get('project')
+    selected_status = request.GET.get('status')
+
+    if selected_project:
+        tasks = tasks.filter(project_id=selected_project)
+    if selected_status:
+        tasks = tasks.filter(status=selected_status)
+
+    projects = Project.objects.filter(company=company).order_by('title')
+    departments = Department.objects.filter(company=company, is_active=True).order_by('name')
+    staff = User.objects.filter(
+        company=company,
+        role__in=['MANAGER', 'EMPLOYEE'],
+        is_active=True
+    ).order_by('first_name', 'username')
+
+    all_company_tasks = Task.objects.filter(company=company)
+
+    return render(request, 'projects/owner_tasks_board.html', {
+        'tasks': tasks,
+        'projects': projects,
+        'departments': departments,
+        'staff': staff,
+        'selected_project': selected_project,
+        'selected_status': selected_status,
+        'status_choices': Task.STATUS_CHOICES,
+        'priority_choices': ProjectRequest.PRIORITY_CHOICES,
+        'todo_count': all_company_tasks.filter(status='TODO').count(),
+        'in_progress_count': all_company_tasks.filter(status='IN_PROGRESS').count(),
+        'in_review_count': all_company_tasks.filter(status='IN_REVIEW').count(),
+        'completed_count': all_company_tasks.filter(status='COMPLETED').count(),
+    })
+
+
+@login_required
+@require_POST
+def create_task(request):
+    if request.user.role != 'BUSINESS_OWNER':
+        return redirect('dashboard-redirect')
+
+    User = get_user_model()
+    company = request.user.company
+
+    title = request.POST.get('title', '').strip()
+    description = request.POST.get('description', '').strip()
+    project_id = request.POST.get('project')
+    department_id = request.POST.get('department')
+    assigned_to_id = request.POST.get('assigned_to')
+    priority = request.POST.get('priority', 'MEDIUM')
+    due_date = request.POST.get('due_date') or None
+
+    if not title or not project_id:
+        messages.error(request, 'Task title and project are required.')
+        return redirect('projects:owner-tasks-board')
+
+    project = get_object_or_404(Project, id=project_id, company=company)
+    department = Department.objects.filter(id=department_id, company=company).first() if department_id else project.department
+    assignee = User.objects.filter(id=assigned_to_id, company=company, role__in=['MANAGER', 'EMPLOYEE']).first() if assigned_to_id else None
+
+    Task.objects.create(
+        company=company,
+        project=project,
+        department=department,
+        title=title,
+        description=description,
+        assigned_to=assignee,
+        created_by=request.user,
+        priority=priority,
+        due_date=due_date,
+    )
+
+    messages.success(request, f'Task "{title}" created.')
+    return redirect('projects:owner-tasks-board')
+
+
+@login_required
+@require_POST
+def update_task_status(request, task_id):
+    if request.user.role != 'BUSINESS_OWNER':
+        return redirect('dashboard-redirect')
+
+    task = get_object_or_404(Task, id=task_id, company=request.user.company)
+    new_status = request.POST.get('status')
+    valid_statuses = [choice[0] for choice in Task.STATUS_CHOICES]
+
+    if new_status in valid_statuses:
+        task.status = new_status
+        task.save(update_fields=['status', 'updated_at'])
+        messages.success(request, f'Task "{task.title}" moved to {task.get_status_display()}.')
+
+    return redirect(request.META.get('HTTP_REFERER') or 'projects:owner-tasks-board')
+
+
+@login_required
+@require_POST
+def delete_task(request, task_id):
+    if request.user.role != 'BUSINESS_OWNER':
+        return redirect('dashboard-redirect')
+
+    task = get_object_or_404(Task, id=task_id, company=request.user.company)
+    title = task.title
+    task.delete()
+    messages.success(request, f'Task "{title}" deleted.')
+    return redirect('projects:owner-tasks-board')

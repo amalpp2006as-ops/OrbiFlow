@@ -1,0 +1,367 @@
+{% extends "core/dashboard/dashboard_base.html" %}
+
+{% block title %}My Projects | OrbiFlow{% endblock %}
+
+{% block dashboard_heading %}
+My Projects
+{% endblock %}
+
+{% block dashboard_nav %}
+
+<a href="{% url 'customer-dashboard' %}">Dashboard</a>
+<a href="{% url 'projects:customer-projects' %}" class="active">My Projects</a>
+<a href="#">Project Progress</a>
+<a href="#">Updates</a>
+<a href="#">Messages</a>
+<a href="{% url 'profile-page' %}">My Profile</a>
+
+<hr>
+
+<a href="{% url 'home' %}">Visit Website</a>
+
+<form method="POST" action="{% url 'logout' %}">
+    {% csrf_token %}
+    <button type="submit">Logout</button>
+</form>
+
+{% endblock %}
+
+
+{% block dashboard_content %}
+
+<style>
+
+.customer-projects-page {
+    width: 100%;
+}
+
+.customer-projects-header {
+    margin-bottom: 28px;
+}
+
+.customer-projects-header h3 {
+    color: #E7EDF7;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.customer-projects-header p {
+    color: #AAB8CC;
+    font-size: 14px;
+}
+
+.customer-project-card {
+    height: 100%;
+    padding: 24px;
+    background: rgba(28, 43, 66, 0.72);
+    border: 1px solid rgba(145, 171, 211, 0.16);
+    border-radius: 16px;
+    transition: 0.25s ease;
+}
+
+.customer-project-card:hover {
+    border-color: rgba(126, 168, 248, 0.5);
+    transform: translateY(-3px);
+}
+
+.customer-project-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.customer-project-top h5 {
+    color: #E7EDF7;
+    font-size: 17px;
+    font-weight: 650;
+    margin-bottom: 7px;
+}
+
+.customer-project-company {
+    color: #8292AA;
+    font-size: 12px;
+}
+
+.customer-project-status {
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.status-not-started {
+    background: rgba(170, 184, 204, 0.13);
+    color: #AAB8CC;
+}
+
+.status-in-progress {
+    background: rgba(126, 168, 248, 0.15);
+    color: #8EACF5;
+}
+
+.status-on-hold {
+    background: rgba(245, 190, 90, 0.14);
+    color: #F5BE5A;
+}
+
+.status-completed {
+    background: rgba(76, 201, 140, 0.14);
+    color: #4CC98C;
+}
+
+.status-cancelled {
+    background: rgba(255, 105, 105, 0.14);
+    color: #FF8585;
+}
+
+.customer-project-description {
+    color: #AAB8CC;
+    font-size: 13px;
+    line-height: 1.7;
+    min-height: 65px;
+    margin-bottom: 20px;
+}
+
+.customer-project-details {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(145, 171, 211, 0.14);
+}
+
+.customer-project-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.customer-project-detail span:first-child {
+    color: #8292AA;
+    font-size: 11px;
+}
+
+.customer-project-detail span:last-child {
+    color: #E7EDF7;
+    font-size: 13px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.customer-project-footer {
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 1px solid rgba(145, 171, 211, 0.14);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.customer-project-footer small {
+    color: #8292AA;
+    font-size: 11px;
+}
+
+.customer-project-empty {
+    padding: 55px 20px;
+    text-align: center;
+    background: rgba(28, 43, 66, 0.72);
+    border: 1px solid rgba(145, 171, 211, 0.16);
+    border-radius: 16px;
+}
+
+.customer-project-empty h5 {
+    color: #E7EDF7;
+    margin-bottom: 10px;
+}
+
+.customer-project-empty p {
+    color: #AAB8CC;
+    font-size: 14px;
+}
+
+@media (max-width: 576px) {
+    .customer-project-card {
+        padding: 19px;
+    }
+
+    .customer-project-top {
+        flex-direction: column;
+    }
+}
+
+</style>
+
+
+<div class="customer-projects-page">
+
+    <div class="customer-projects-header">
+
+        <h3>My Projects</h3>
+
+        <p>
+            View your assigned projects and track their current status.
+        </p>
+
+    </div>
+
+
+    <div class="row g-4">
+
+        {% for project in projects %}
+
+        <div class="col-md-6 col-xl-4">
+
+            <div class="customer-project-card">
+
+                <div class="customer-project-top">
+
+                    <div>
+
+                        <h5>{{ project.title }}</h5>
+
+                        <span class="customer-project-company">
+                            {{ project.company.name }}
+                        </span>
+
+                    </div>
+
+
+                    {% if project.status == 'NOT_STARTED' %}
+                        <span class="customer-project-status status-not-started">
+                            Not Started
+                        </span>
+
+                    {% elif project.status == 'IN_PROGRESS' %}
+                        <span class="customer-project-status status-in-progress">
+                            In Progress
+                        </span>
+
+                    {% elif project.status == 'ON_HOLD' %}
+                        <span class="customer-project-status status-on-hold">
+                            On Hold
+                        </span>
+
+                    {% elif project.status == 'COMPLETED' %}
+                        <span class="customer-project-status status-completed">
+                            Completed
+                        </span>
+
+                    {% elif project.status == 'CANCELLED' %}
+                        <span class="customer-project-status status-cancelled">
+                            Cancelled
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+
+                <p class="customer-project-description">
+                    {{ project.description|default:"No project description available."|truncatewords:25 }}
+                </p>
+
+
+                <div class="customer-project-details">
+
+                    <div class="customer-project-detail">
+
+                        <span>Priority</span>
+
+                        <span>
+                            {{ project.get_priority_display }}
+                        </span>
+
+                    </div>
+
+
+                    <div class="customer-project-detail">
+
+                        <span>Department</span>
+
+                        <span>
+                            {{ project.department.name|default:"Not assigned" }}
+                        </span>
+
+                    </div>
+
+
+                    <div class="customer-project-detail">
+
+                        <span>Project Manager</span>
+
+                        <span>
+
+                            {% if project.project_manager %}
+
+                                {{ project.project_manager.get_full_name|default:project.project_manager.username }}
+
+                            {% else %}
+
+                                Not assigned
+
+                            {% endif %}
+
+                        </span>
+
+                    </div>
+
+
+                    <div class="customer-project-detail">
+
+                        <span>Deadline</span>
+
+                        <span>
+                            {{ project.deadline|date:"d M Y"|default:"Not specified" }}
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <div class="customer-project-footer">
+
+                    <small>
+                        Created {{ project.created_at|date:"d M Y" }}
+                    </small>
+
+                    <small>
+                        OrbiFlow Project
+                    </small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <div class="col-12">
+
+            <div class="customer-project-empty">
+
+                <h5>No Projects Assigned Yet</h5>
+
+                <p>
+                    Your company hasn't assigned any projects to your account yet.
+                    Your projects will appear here once they are assigned.
+                </p>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

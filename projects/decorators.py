@@ -31,3 +31,15 @@ def employee_company_required(view_func):
         return view_func(request, *args, **kwargs)
 
     return wrapper
+def customer_required(view_func):
+
+    @login_required
+    @wraps(view_func)
+    def wrapper(request, *args, **kwargs):
+
+        if request.user.role != 'CUSTOMER':
+            return redirect('dashboard-redirect')
+
+        return view_func(request, *args, **kwargs)
+
+    return wrapper

@@ -7,33 +7,10 @@ Department Management
 {% endblock %}
 
 {% block dashboard_nav %}
-
-<a href="{% url 'owner-dashboard' %}">Dashboard</a>
-<a href="{% url 'managers-list' %}">Managers</a>
-<a href="{% url 'departments-list' %}" class="active">Departments</a>
-<a href="#">Employees</a>
-<a href="#">Projects</a>
-<a href="#">Tasks</a>
-<a href="#">Customers</a>
-<a href="#">Reports</a>
-<a href="#">AI Assistant</a>
-<a href="#">Settings</a>
-
-<hr>
-
-<a href="{% url 'profile-page' %}">My Profile</a>
-<a href="{% url 'home' %}">Visit Website</a>
-
-<form method="POST" action="{% url 'logout' %}">
-    {% csrf_token %}
-    <button type="submit" class="manager-logout">Logout</button>
-</form>
-
+    {% include "core/dashboard/_owner_nav.html" %}
 {% endblock %}
 
-
 {% block dashboard_content %}
-
 <style>
 .department-page {
     width: 100%;

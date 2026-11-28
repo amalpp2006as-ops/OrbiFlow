@@ -67,7 +67,7 @@ body {
     height: 43px;
     border: 1px solid rgba(139, 177, 245, 0.35);
     border-radius: 15px;
-    color: #a9c6ff;
+    color: #6d7ea0;
     background: linear-gradient(145deg, rgba(108, 151, 226, 0.28), rgba(54, 78, 119, 0.18));
     box-shadow: inset 0 1px 0 rgba(255,255,255,.13), 0 8px 24px rgba(47, 89, 158, .18);
     font-size: 32px;
@@ -95,7 +95,7 @@ body {
 
 .dashboard-sidebar a:hover,
 .dashboard-sidebar a.active {
-    color: #fff;
+    color: #1d2537;
     background: linear-gradient(110deg, rgba(89, 133, 207, .30), rgba(78, 112, 169, .15));
     border-color: rgba(139, 177, 245, .25);
     transform: translateX(2px);
@@ -111,6 +111,8 @@ body {
 .dashboard-sidebar form {
     margin-top: auto;
 }
+
+
 
 .dashboard-sidebar .sidebar-close,
 .sidebar-close {
@@ -453,3 +455,33 @@ body {
 .manager-cta p{margin-bottom:14px;font-size:12px}
 .manager-cta-mark{position:absolute;right:18px;bottom:-42px;color:rgba(126,168,248,.10);font-size:150px;line-height:1}
 @media(max-width:768px){.dashboard-user-details,.dashboard-user-chevron{display:none}.dashboard-user-button{padding:4px}.dashboard-user-avatar{width:36px;height:36px;flex-basis:36px}.manager-welcome h3{font-size:25px}.manager-panel{min-height:unset}.manager-cta{min-height:175px}}
+
+
+/* Customer and Employee Sidebar Logout Button */
+
+.dashboard-sidebar form button[type="submit"] {
+    display: flex !important;
+    align-items: center !important;
+    width: 100% !important;
+    min-height: 48px !important;
+    margin: 3px 0 !important;
+    padding: 12px 15px !important;
+
+    color: #6793da !important;
+    background: transparent !important;
+
+    border: 1px solid transparent !important;
+    border-radius: 13px !important;
+
+    font-family: inherit !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+    text-align: left !important;
+
+    box-shadow: none !important;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+
+    transition: 0.22s ease;
+}

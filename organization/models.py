@@ -161,3 +161,43 @@ class CustomerRelationship(models.Model):
 
     def __str__(self):
         return f"{self.customer.username} - {self.company.name}"
+
+class Customer(models.Model):
+
+    STATUS_CHOICES = [
+        ('LEAD', 'Lead'),
+        ('ACTIVE', 'Active'),
+        ('INACTIVE', 'Inactive'),
+    ]
+
+    company = models.ForeignKey(
+        Company,
+        on_delete=models.CASCADE,
+        related_name='customers'
+    )
+
+    name = models.CharField(max_length=150)
+
+    email = models.EmailField()
+
+    phone = models.CharField(max_length=25, blank=True)
+
+    organization_name = models.CharField(max_length=150, blank=True)
+
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default='ACTIVE'
+    )
+
+    notes = models.TextField(blank=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.name} ({self.organization_name or self.email})"

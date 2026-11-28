@@ -1,39 +1,17 @@
-
 {% extends "core/dashboard/dashboard_base.html" %}
 
-{% block title %}Managers | OrbiFlow{% endblock %}
+{% block title %}Departments | OrbiFlow{% endblock %}
 
 {% block dashboard_heading %}
-Manager Management
+Department Management
 {% endblock %}
 
 {% block dashboard_nav %}
-
-<a href="{% url 'owner-dashboard' %}">Dashboard</a>
-<a href="{% url 'managers-list' %}" class="active">Managers</a>
-<a href="#">Departments</a>
-<a href="#">Employees</a>
-<a href="#">Projects</a>
-<a href="#">Tasks</a>
-<a href="#">Customers</a>
-<a href="#">Reports</a>
-<a href="#">AI Assistant</a>
-<a href="#">Settings</a>
-
-<hr>
-
-<a href="{% url 'profile-page' %}">My Profile</a>
-<a href="{% url 'home' %}">Visit Website</a>
-
-<form method="POST" action="{% url 'logout' %}">
-    {% csrf_token %}
-    <button type="submit" class="manager-logout">Logout</button>
-</form>
-
+    {% include "core/dashboard/_owner_nav.html" %}
 {% endblock %}
 
-
 {% block dashboard_content %}
+
 <style>
 .manager-page {
     width: 100%;

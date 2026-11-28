@@ -8,17 +8,21 @@ Customer Dashboard
 
 {% block dashboard_nav %}
 
-<a href="{% url 'customer-dashboard' %}">Dashboard</a>
-<a href="#">My Projects</a>
+<a href="{% url 'customer-dashboard' %}" class="active">Dashboard</a>
+<a href="{% url 'projects:customer-projects' %}">Projects</a>
 <a href="#">Project Progress</a>
 <a href="#">Updates</a>
 <a href="#">Messages</a>
-<a href="#">My Profile</a>
+<a href="{% url 'profile-page' %}">Profile</a>
 
 <hr>
 
 <a href="{% url 'home' %}">Visit Website</a>
-<a href="#">Logout</a>
+
+<form method="POST" action="{% url 'logout' %}">
+    {% csrf_token %}
+    <button type="submit">Logout</button>
+</form>
 
 {% endblock %}
 

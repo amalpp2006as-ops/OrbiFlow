@@ -1,4 +1,3 @@
-
 from django.db import models
 from django.conf import settings
 from django.core.validators import FileExtensionValidator
@@ -242,6 +241,15 @@ class Project(models.Model):
         related_name='projects'
     )
 
+    customer = models.ForeignKey(
+    settings.AUTH_USER_MODEL,
+    on_delete=models.SET_NULL,
+    null=True,
+    blank=True,
+    related_name='customer_projects',
+    limit_choices_to={'role': 'CUSTOMER'}
+)
+
     project_request = models.OneToOneField(
         ProjectRequest,
         on_delete=models.SET_NULL,
@@ -307,3 +315,76 @@ class Project(models.Model):
 
     class Meta:
         ordering = ['-created_at']
+
+    
+
+class Task(models.Model):
+
+    STATUS_CHOICES = [
+        ('TODO', 'To Do'),
+        ('IN_PROGRESS', 'In Progress'),
+        ('IN_REVIEW', 'In Review'),
+        ('COMPLETED', 'Completed'),
+    ]
+
+    company = models.ForeignKey(
+        'organization.Company',
+        on_delete=models.CASCADE,
+        related_name='tasks'
+    )
+
+    project = models.ForeignKey(
+        Project,
+        on_delete=models.CASCADE,
+        related_name='tasks'
+    )
+
+    department = models.ForeignKey(
+        'organization.Department',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='tasks'
+    )
+
+    title = models.CharField(max_length=200)
+
+    description = models.TextField(blank=True)
+
+    assigned_to = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='assigned_tasks'
+    )
+
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name='created_tasks'
+    )
+
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default='TODO'
+    )
+
+    priority = models.CharField(
+        max_length=20,
+        choices=ProjectRequest.PRIORITY_CHOICES,
+        default='MEDIUM'
+    )
+
+    due_date = models.DateField(null=True, blank=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.title} ({self.project.title})"

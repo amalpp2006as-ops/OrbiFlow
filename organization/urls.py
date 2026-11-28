@@ -30,5 +30,14 @@ urlpatterns = [
     ),
     path('employees/add/', views.add_employee, name='add-employee'),
 
+    path('employees/', views.employees_list, name='employees-list'),
+    path('staff/<int:user_id>/toggle-status/', views.toggle_staff_status, name='toggle-staff-status'),
+    path('staff/<int:user_id>/remove/', views.remove_staff_member, name='remove-staff-member'),
+
+    path('customers/', views.customers_list, name='customers-list'),
+    path('customers/<int:customer_id>/toggle/', views.toggle_customer_status, name='toggle-customer-status'),
+
+    path('reports/', views.owner_reports, name='owner-reports'),
+    path('settings/', views.owner_settings, name='owner-settings'),
 
 ]

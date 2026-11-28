@@ -24,6 +24,12 @@ from django.contrib.auth import logout
 from django.views.decorators.http import require_POST
 from django.contrib.auth import login
 
+from django.db.models import Count, Q
+from django.db.models.deletion import ProtectedError
+
+from django.views.decorators.http import require_POST
+from .models import Company, Department, Customer
+
 User = get_user_model()
 
 
@@ -45,7 +51,7 @@ def managers_list(request):
         is_used=False
     ).order_by('-created_at')
 
-    return render(request, 'organization/managers.html', {
+    return render(request, 'organization/dashboard/managers.html', {
         'managers': managers,
         'invitations': invitations
     })
@@ -160,7 +166,7 @@ def add_manager(request):
 
         return redirect('managers-list')
 
-    return render(request, 'organization/add_manager.html', {
+    return render(request, 'organization/forms/add_manager.html', {
         'departments': departments
     })
 # ACCEPT MANAGER INVITATION
@@ -172,7 +178,7 @@ def accept_manager_invitation(request, invitation_code):
     )
 
     if not invitation.is_valid() or not invitation.company.is_active:
-        return render(request, 'organization/invitation_expired.html')
+        return render(request, 'organization/invitations/invitation_expired.html')
 
     session_key = f'manager_invitation_{invitation_code}'
 
@@ -423,7 +429,7 @@ def accept_manager_invitation(request, invitation_code):
 
     return render(
         request,
-        'organization/accept_manager_invitation.html',
+        'organization/invitations/accept_manager_invitation.html',
         {'invitation': invitation}
     )
     
@@ -436,7 +442,7 @@ def verify_manager_otp(request, invitation_code):
     )
 
     if not invitation.is_valid() or not invitation.company.is_active:
-        return render(request, 'organization/invitation_expired.html')
+        return render(request, 'organization/invitations/invitation_expired.html')
 
     session_key = f'manager_invitation_{invitation_code}'
     registration_data = request.session.get(session_key)
@@ -481,7 +487,7 @@ def verify_manager_otp(request, invitation_code):
 
             return render(
                 request,
-                'organization/verify_manager_otp.html'
+                'organization/invitations/verify_manager_otp.html'
             )
 
         try:
@@ -494,7 +500,7 @@ def verify_manager_otp(request, invitation_code):
                 if not invitation.is_valid():
                     return render(
                         request,
-                        'organization/invitation_expired.html'
+                        'organization/invitations/invitation_expired.html'
                     )
 
 
@@ -535,7 +541,7 @@ def verify_manager_otp(request, invitation_code):
 
     return render(
         request,
-        'organization/verify_manager_otp.html'
+        'organization/invitations/verify_manager_otp.html'
     )
 
 @login_required
@@ -555,7 +561,7 @@ def departments_list(request):
         company=request.user.company
     ).order_by('name')
 
-    return render(request, 'organization/departments.html', {
+    return render(request, 'organization/dashboard/departments.html', {
        'departments': departments,
         'active_count': departments.filter(is_active=True).count()
     })
@@ -592,7 +598,7 @@ def add_department(request):
             messages.success(request, 'Department added successfully.')
             return redirect('departments-list')
 
-    return render(request, 'organization/add_department.html')
+    return render(request, 'organization/forms/add_department.html')
 
 
 # EDIT DEPARTMENT
@@ -630,10 +636,9 @@ def edit_department(request, department_id):
             messages.success(request, 'Department updated successfully.')
             return redirect('departments-list')
 
-    return render(request, 'organization/edit_department.html', {
+    return render(request, 'organization/forms/edit_department.html', {
         'department': department
     })
-
 
 # ACTIVATE / DEACTIVATE DEPARTMENT
 @login_required
@@ -694,7 +699,7 @@ def team_members(request):
             expires_at__gt=timezone.now()
         ).order_by('-created_at')
 
-    return render(request, 'organization/team_members.html', {
+    return render(request, 'organization/dashboard/team_members.html', {
         'employees': employees,
         'invitations': invitations,
         'department': department,
@@ -937,7 +942,7 @@ def add_employee(request):
 
     return render(
         request,
-        'organization/add_employee.html',
+        'organization/forms/add_employee.html',
         {
             'department': department,
             'departments': departments,
@@ -962,7 +967,7 @@ def accept_employee_invitation(request, invitation_code):
         or not invitation.department
         or not invitation.department.is_active
     ):
-        return render(request, 'organization/invitation_expired.html')
+        return render(request, 'organization/invitations/invitation_expired.html')
 
     session_key = f'employee_invitation_{invitation_code}'
 
@@ -1217,6 +1222,337 @@ def accept_employee_invitation(request, invitation_code):
 
     return render(
         request,
-        'organization/accept_employee_invitation.html',
+        'organization/invitations/accept_employee_invitation.html',
         {'invitation': invitation}
     )
+
+@login_required
+def employees_list(request):
+
+    if request.user.role != 'BUSINESS_OWNER':
+        return redirect('dashboard-redirect')
+
+    company = request.user.company
+
+    departments = Department.objects.filter(
+        company=company
+    ).select_related('manager').annotate(
+        emp_count=Count(
+            'members',
+            filter=Q(members__role='EMPLOYEE', members__company=company)
+        )
+    ).order_by('name')
+
+    selected_dept_id = request.GET.get('dept')
+    selected_department = None
+
+    if selected_dept_id:
+        selected_department = get_object_or_404(
+            Department.objects.select_related('manager'),
+            id=selected_dept_id,
+            company=company
+        )
+
+    employees = User.objects.filter(
+        company=company,
+        role='EMPLOYEE'
+    ).select_related('department').order_by('-created_at')
+
+    invitations = Invitation.objects.filter(
+        company=company,
+        role='EMPLOYEE',
+        is_used=False,
+        expires_at__gt=timezone.now()
+    ).select_related('department').order_by('-created_at')
+
+    if selected_department:
+        employees = employees.filter(department=selected_department)
+        invitations = invitations.filter(department=selected_department)
+
+    return render(request, 'organization/dashboard/employees.html', {
+        'departments': departments,
+        'selected_department': selected_department,
+        'employees': employees,
+        'invitations': invitations,
+        'employee_count': employees.count(),
+        'invitation_count': invitations.count(),
+    })
+
+
+@login_required
+@require_POST
+def toggle_staff_status(request, user_id):
+
+    if request.user.role != 'BUSINESS_OWNER':
+        return redirect('dashboard-redirect')
+
+    staff_member = get_object_or_404(
+        User,
+        id=user_id,
+        company=request.user.company,
+        role__in=['MANAGER', 'EMPLOYEE']
+    )
+
+    staff_member.is_active = not staff_member.is_active
+    staff_member.save(update_fields=['is_active'])
+
+    status_label = 'activated' if staff_member.is_active else 'deactivated'
+    messages.success(
+        request,
+        f'{staff_member.get_full_name() or staff_member.username} has been {status_label}.'
+    )
+
+    return redirect(request.META.get('HTTP_REFERER') or 'employees-list')
+
+
+@login_required
+@require_POST
+def remove_staff_member(request, user_id):
+
+    if request.user.role != 'BUSINESS_OWNER':
+        return redirect('dashboard-redirect')
+
+    staff_member = get_object_or_404(
+        User,
+        id=user_id,
+        company=request.user.company,
+        role__in=['MANAGER', 'EMPLOYEE']
+    )
+
+    name = staff_member.get_full_name() or staff_member.username
+
+    if staff_member.role == 'MANAGER':
+        Department.objects.filter(
+            company=request.user.company,
+            manager=staff_member
+        ).update(manager=None)
+
+    try:
+        staff_member.delete()
+        messages.success(request, f'{name} has been removed from your organization.')
+    except ProtectedError:
+        staff_member.company = None
+        staff_member.department = None
+        staff_member.is_active = False
+        staff_member.save(update_fields=['company', 'department', 'is_active'])
+        messages.success(request, f'{name} has been unassigned and deactivated.')
+
+    return redirect(request.META.get('HTTP_REFERER') or 'employees-list')
+
+@login_required
+def customers_list(request):
+    if request.user.role != 'BUSINESS_OWNER':
+        return redirect('dashboard-redirect')
+
+    company = request.user.company
+    customers = Customer.objects.filter(company=company).order_by('-created_at')
+
+    selected_status = request.GET.get('status', '')
+    search_query = request.GET.get('q', '').strip()
+
+    if selected_status:
+        customers = customers.filter(status=selected_status)
+    if search_query:
+        customers = customers.filter(
+            Q(name__icontains=search_query) |
+            Q(email__icontains=search_query) |
+            Q(organization_name__icontains=search_query)
+        )
+
+    all_customers = Customer.objects.filter(company=company)
+
+    return render(request, 'organization/dashboard/customers.html', {
+        'customers': customers,
+        'selected_status': selected_status,
+        'search_query': search_query,
+        'status_choices': Customer.STATUS_CHOICES,
+        'total_count': all_customers.count(),
+        'active_count': all_customers.filter(status='ACTIVE').count(),
+        'lead_count': all_customers.filter(status='LEAD').count(),
+        'inactive_count': all_customers.filter(status='INACTIVE').count(),
+    })
+
+
+@login_required
+def customers_list(request):
+    if request.user.role != 'BUSINESS_OWNER':
+        return redirect('dashboard-redirect')
+
+    User = get_user_model()
+    company = request.user.company
+
+    base_qs = User.objects.filter(
+        role='CUSTOMER'
+    ).filter(
+        Q(company=company) | Q(company__isnull=True)
+    )
+
+    customers = base_qs.order_by('-date_joined')
+
+    selected_status = request.GET.get('status', '')
+    search_query = request.GET.get('q', '').strip()
+
+    if selected_status == 'active':
+        customers = customers.filter(is_active=True)
+    elif selected_status == 'inactive':
+        customers = customers.filter(is_active=False)
+
+    if search_query:
+        customers = customers.filter(
+            Q(first_name__icontains=search_query) |
+            Q(last_name__icontains=search_query) |
+            Q(username__icontains=search_query) |
+            Q(email__icontains=search_query)
+        )
+
+    return render(request, 'organization/dashboard/customers.html', {
+        'customers': customers,
+        'selected_status': selected_status,
+        'search_query': search_query,
+        'total_count': base_qs.count(),
+        'active_count': base_qs.filter(is_active=True).count(),
+        'inactive_count': base_qs.filter(is_active=False).count(),
+    })
+
+
+@login_required
+@require_POST
+def toggle_customer_status(request, customer_id):
+    if request.user.role != 'BUSINESS_OWNER':
+        return redirect('dashboard-redirect')
+
+    User = get_user_model()
+    customer = get_object_or_404(
+        User,
+        Q(company=request.user.company) | Q(company__isnull=True),
+        id=customer_id,
+        role='CUSTOMER'
+    )
+    customer.is_active = not customer.is_active
+    customer.save(update_fields=['is_active'])
+
+    state = 'activated' if customer.is_active else 'deactivated'
+    messages.success(request, f'Customer "{customer.get_full_name() or customer.username}" {state}.')
+    return redirect('customers-list')
+
+
+@login_required
+@require_POST
+def update_customer_status(request, customer_id):
+    if request.user.role != 'BUSINESS_OWNER':
+        return redirect('dashboard-redirect')
+
+    customer = get_object_or_404(Customer, id=customer_id, company=request.user.company)
+    new_status = request.POST.get('status')
+    valid_statuses = [choice[0] for choice in Customer.STATUS_CHOICES]
+
+    if new_status in valid_statuses:
+        customer.status = new_status
+        customer.save(update_fields=['status', 'updated_at'])
+        messages.success(request, f'Status for "{customer.name}" updated to {customer.get_status_display()}.')
+
+    return redirect(request.META.get('HTTP_REFERER') or 'customers-list')
+
+
+@login_required
+@require_POST
+def delete_customer(request, customer_id):
+    if request.user.role != 'BUSINESS_OWNER':
+        return redirect('dashboard-redirect')
+
+    customer = get_object_or_404(Customer, id=customer_id, company=request.user.company)
+    name = customer.name
+    customer.delete()
+    messages.success(request, f'Customer "{name}" removed.')
+    return redirect('customers-list')
+
+
+@login_required
+def owner_reports(request):
+    if request.user.role != 'BUSINESS_OWNER':
+        return redirect('dashboard-redirect')
+
+    User = get_user_model()
+    company = request.user.company
+
+    departments = Department.objects.filter(company=company).select_related('manager').prefetch_related('members')
+    managers_count = User.objects.filter(company=company, role='MANAGER').count()
+    employees_count = User.objects.filter(company=company, role='EMPLOYEE').count()
+    customers_count = User.objects.filter(role='CUSTOMER').filter(
+        Q(company=company) | Q(company__isnull=True)
+    ).count()
+
+    total_projects = 0
+    active_projects = 0
+    completed_projects = 0
+    total_tasks = 0
+    completed_tasks = 0
+    pending_tasks = 0
+
+    try:
+        from projects.models import Project, Task
+        projects_qs = Project.objects.filter(company=company)
+        total_projects = projects_qs.count()
+        active_projects = projects_qs.filter(status__in=['IN_PROGRESS', 'ACTIVE', 'ONGOING']).count()
+        completed_projects = projects_qs.filter(status='COMPLETED').count()
+
+        tasks_qs = Task.objects.filter(project__company=company)
+        total_tasks = tasks_qs.count()
+        completed_tasks = tasks_qs.filter(status__in=['COMPLETED', 'DONE']).count()
+        pending_tasks = total_tasks - completed_tasks
+    except Exception:
+        pass
+
+    task_completion_rate = round((completed_tasks / total_tasks) * 100) if total_tasks > 0 else 0
+
+    return render(request, 'organization/dashboard/reports.html', {
+        'company': company,
+        'departments': departments,
+        'total_departments': departments.count(),
+        'active_departments': departments.filter(is_active=True).count(),
+        'managers_count': managers_count,
+        'employees_count': employees_count,
+        'total_staff': managers_count + employees_count,
+        'customers_count': customers_count,
+        'total_projects': total_projects,
+        'active_projects': active_projects,
+        'completed_projects': completed_projects,
+        'total_tasks': total_tasks,
+        'completed_tasks': completed_tasks,
+        'pending_tasks': pending_tasks,
+        'task_completion_rate': task_completion_rate,
+    })
+
+@login_required
+def owner_settings(request):
+    if request.user.role != 'BUSINESS_OWNER':
+        return redirect('dashboard-redirect')
+
+    company = request.user.company
+
+    if request.method == 'POST' and company:
+        name = request.POST.get('name', '').strip()
+        if not name:
+            messages.error(request, 'Company name is required.')
+            return redirect('owner-settings')
+
+        company.name = name
+
+        optional_fields = [
+            'email', 'phone', 'website', 'address',
+            'industry', 'description', 'city', 'state', 'country'
+        ]
+        for field in optional_fields:
+            if hasattr(company, field) and field in request.POST:
+                setattr(company, field, request.POST.get(field, '').strip())
+
+        if hasattr(company, 'logo') and 'logo' in request.FILES:
+            company.logo = request.FILES['logo']
+
+        company.save()
+        messages.success(request, 'Company settings updated successfully.')
+        return redirect('owner-settings')
+
+    return render(request, 'organization/dashboard/settings.html', {
+        'company': company,
+    })

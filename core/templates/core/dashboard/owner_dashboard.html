@@ -1,38 +1,14 @@
 {% extends "core/dashboard/dashboard_base.html" %}
 
-{% block title %}Owner Dashboard | OrbiFlow{% endblock %}
+{% block title %}Departments | OrbiFlow{% endblock %}
 
 {% block dashboard_heading %}
-Business Owner Dashboard
+Department Management
 {% endblock %}
 
 {% block dashboard_nav %}
-
-<a href="{% url 'owner-dashboard' %}" class="active"><i class="fa fa-th-large me-2"></i>Dashboard</a>
-<a href="{% url 'departments-list' %}"><i class="fa fa-sitemap me-2"></i>Departments</a>
-<a href="{% url 'managers-list' %}"><i class="fa fa-id-badge me-2"></i>Managers</a>
-<a href="#" data-soon="Employees Directory"><i class="fa fa-users me-2"></i>Employees</a>
-<a href="#" data-soon="Projects Hub"><i class="fa fa-briefcase me-2"></i>Projects</a>
-<a href="#" data-soon="Tasks Board"><i class="fa fa-check-square-o me-2"></i>Tasks</a>
-<a href="#" data-soon="Customer Portal"><i class="fa fa-address-book-o me-2"></i>Customers</a>
-<a href="#" data-soon="Executive Reports"><i class="fa fa-bar-chart me-2"></i>Reports</a>
-<a href="#" data-soon="AI Assistant"><i class="fa fa-bolt me-2"></i>AI Assistant</a>
-<a href="#" data-soon="AI Reports"><i class="fa fa-magic me-2"></i>AI Reports</a>
-<a href="#" data-soon="Workspace Settings"><i class="fa fa-cog me-2"></i>Settings</a>
-
-<hr>
-
-<a href="{% url 'profile-page' %}"><i class="fa fa-user-circle me-2"></i>My Profile</a>
-<a href="{% url 'home' %}"><i class="fa fa-globe me-2"></i>Visit Website</a>
-
-<form method="POST" action="{% url 'logout' %}">
-    {% csrf_token %}
-    <button type="submit" class="owner-logout"><i class="fa fa-sign-out me-2"></i>Logout</button>
-</form>
-
-
+    {% include "core/dashboard/_owner_nav.html" %}
 {% endblock %}
-
 
 {% block dashboard_content %}
 
@@ -769,7 +745,7 @@ Business Owner Dashboard
         transform: translateY(0);
         opacity: 1;
     }
-    
+
 /* ==================================
    ORBIFLOW OWNER DASHBOARD THEME
 ================================== */
