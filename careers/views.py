@@ -28,8 +28,14 @@ def _get_recruitment_stats():
 
 def careers_list(request):
     today = timezone.now().date()
-    vacancies = JobVacancy.objects.filter(is_published=True, deadline__gte=today).select_related('department')
-    return render(request, 'careers/careers_list.html', {'vacancies': vacancies})
+    vacancies = JobVacancy.objects.filter(
+        is_published=True,
+        deadline__gte=today
+    ).select_related('department')
+    return render(request, 'core/careers.html', {
+        'vacancies': vacancies,
+        'stats': _get_recruitment_stats(),
+    })
 
 
 def job_detail(request, pk):
@@ -138,7 +144,6 @@ def application_list(request):
         'status_choices': JobApplication.STATUS_CHOICES,
         'current_status': status_filter,
     })
-
 
 @hr_manager_required
 def application_detail(request, pk):

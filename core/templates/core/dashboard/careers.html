@@ -206,37 +206,176 @@
                 </div>
             </div>
 
+<style>
+                .of-job-card {
+                    background: #ffffff;
+                    border: 1px solid #e2e8f0;
+                    border-radius: 16px;
+                    padding: 26px;
+                    height: 100%;
+                    display: flex;
+                    flex-direction: column;
+                    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+                    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+                }
+                .of-job-card:hover {
+                    transform: translateY(-4px) scale(1.01);
+                    box-shadow: 0 14px 30px rgba(15, 23, 42, 0.1);
+                    border-color: #cbd5e1;
+                }
+                .of-job-top {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    gap: 10px;
+                    margin-bottom: 14px;
+                }
+                .of-job-type {
+                    background: #0F172A;
+                    color: #F8FAFC;
+                    font-size: 12px;
+                    font-weight: 600;
+                    padding: 5px 12px;
+                    border-radius: 999px;
+                    letter-spacing: 0.3px;
+                }
+                .of-job-deadline {
+                    font-size: 12px;
+                    color: #64748b;
+                    font-weight: 500;
+                }
+                .of-job-title {
+                    font-size: 22px;
+                    font-weight: 700;
+                    color: #0F172A;
+                    margin-bottom: 14px;
+                }
+                .of-job-meta {
+                    display: flex;
+                    flex-wrap: wrap;
+                    gap: 8px;
+                    margin-bottom: 16px;
+                }
+                .of-meta-pill {
+                    background: #f1f5f9;
+                    color: #334155;
+                    font-size: 12px;
+                    font-weight: 500;
+                    padding: 5px 11px;
+                    border-radius: 8px;
+                }
+                .of-meta-pill strong {
+                    color: #0F172A;
+                    font-weight: 600;
+                }
+                .of-job-desc {
+                    color: #475569;
+                    font-size: 14px;
+                    line-height: 1.65;
+                    margin-bottom: 20px;
+                    flex-grow: 1;
+                }
+                .of-job-footer {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    flex-wrap: wrap;
+                    gap: 12px;
+                    padding-top: 16px;
+                    border-top: 1px solid #e2e8f0;
+                }
+                .of-job-salary {
+                    font-size: 14px;
+                    font-weight: 700;
+                    color: #0F172A;
+                }
+                .of-job-salary span {
+                    display: block;
+                    font-size: 11px;
+                    font-weight: 500;
+                    color: #64748b;
+                    text-transform: uppercase;
+                    letter-spacing: 0.5px;
+                }
+                .of-job-actions {
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                }
+                .of-btn-details {
+                    border: 1px solid #0F172A;
+                    color: #0F172A;
+                    background: transparent;
+                    padding: 8px 16px;
+                    border-radius: 8px;
+                    font-size: 13px;
+                    font-weight: 600;
+                    text-decoration: none;
+                    transition: background 0.2s ease, color 0.2s ease;
+                }
+                .of-btn-details:hover {
+                    background: #0F172A;
+                    color: #F8FAFC;
+                }
+                .of-btn-apply {
+                    background: #dfa667;
+                    color: #0F172A;
+                    border: 1px solid #dfa667;
+                    padding: 8px 18px;
+                    border-radius: 8px;
+                    font-size: 13px;
+                    font-weight: 700;
+                    text-decoration: none;
+                    transition: transform 0.2s ease, background 0.2s ease;
+                }
+                .of-btn-apply:hover {
+                    background: #cf9251;
+                    color: #0F172A;
+                    transform: scale(1.03);
+                }
+            </style>
+
             <div class="row mb-5">
                 {% for job in vacancies %}
                 <div class="col-lg-6 col-md-6 mb-4">
-                    <div class="card border-0 shadow-sm h-100 p-4">
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="badge bg-dark text-white px-3 py-2">{{ job.get_employment_type_display
-                                }}</span>
-                            <small class="text-muted">Deadline: {{ job.deadline }}</small>
+                    <div class="of-job-card">
+                        <div class="of-job-top">
+                            <span class="of-job-type">{{ job.get_employment_type_display }}</span>
+                            <span class="of-job-deadline">Deadline: {{ job.deadline|date:"M d, Y" }}</span>
                         </div>
-                        <h4 class="mb-2">{{ job.title }}</h4>
-                        <p class="text-muted small mb-3">
-                            <strong>Department:</strong> {{ job.department }} &nbsp;|&nbsp;
-                            <strong>Location:</strong> {{ job.location }} &nbsp;|&nbsp;
-                            <strong>Experience:</strong> {{ job.experience }}
-                        </p>
-                        <p class="mb-3">{{ job.description|truncatewords:28 }}</p>
-                        {% if job.salary_range %}
-                        <p class="small mb-3"><strong>Salary Range:</strong> {{ job.salary_range }}</p>
-                        {% endif %}
-                        <div class="mt-auto d-flex gap-2">
-                            <a href="{% url 'job_detail' job.pk %}" class="btn btn-outline-dark btn-sm px-3">View
-                                Details</a>
-                            <a href="{% url 'apply_job' job.pk %}" class="btn btn-warning btn-sm px-3 fw-bold">Apply
-                                Now</a>
+
+                        <h4 class="of-job-title">{{ job.title }}</h4>
+
+                        <div class="of-job-meta">
+                            {% if job.department %}
+                            <span class="of-meta-pill"><strong>Dept:</strong> {{ job.department.name }}</span>
+                            {% endif %}
+                            <span class="of-meta-pill"><strong>Location:</strong> {{ job.location }}</span>
+                            <span class="of-meta-pill"><strong>Exp:</strong> {{ job.experience }}</span>
+                        </div>
+
+                        <p class="of-job-desc">{{ job.description|truncatewords:28 }}</p>
+
+                        <div class="of-job-footer">
+                            <div class="of-job-salary">
+                                {% if job.salary_range %}
+                                <span>Salary Range</span>
+                                {{ job.salary_range }}
+                                {% else %}
+                                <span>Openings</span>
+                                {{ job.openings }} Position{{ job.openings|pluralize }}
+                                {% endif %}
+                            </div>
+                            <div class="of-job-actions">
+                                <a href="{% url 'job_detail' job.pk %}" class="of-btn-details">View Details</a>
+                                <a href="{% url 'apply_job' job.pk %}" class="of-btn-apply">Apply Now</a>
+                            </div>
                         </div>
                     </div>
                 </div>
                 {% empty %}
                 <div class="col-lg-12 text-center py-4">
-                    <p class="text-muted">No active job openings right now. Check back soon or explore our internship
-                        programs below.</p>
+                    <p class="text-muted">No active job openings right now. Check back soon or explore our internship programs below.</p>
                 </div>
                 {% endfor %}
             </div>

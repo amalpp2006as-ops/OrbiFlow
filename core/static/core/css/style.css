@@ -3246,7 +3246,7 @@ ol {
 }
 
 .orbiflow-nav ul li a:hover {
-	color: #1769ff;
+	color: #52565e;
 }
 
 .orbiflow-nav ul li a span {
@@ -3312,7 +3312,7 @@ ol {
 
 .orbiflow-nav .register-btn {
 	background: #222222;
-	color: #ffffff;
+	color: #4c6681;
 	padding: 12px 23px;
 	border-radius: 30px;
 	display: inline-block;
@@ -3359,7 +3359,7 @@ ol {
 		width: 100%;
 		margin-left: 0;
 		padding: 15px;
-		background: #ffffff;
+		background: #315d5a;
 		border-radius: 15px;
 		max-height: 75vh;
 		overflow-y: auto;
@@ -3397,7 +3397,7 @@ ol {
 		max-height: none;
 		margin-top: 10px;
 		box-shadow: none;
-		background: #f7f7f7;
+		background: #4572a1;
 	}
 
 	.orbiflow-nav .has-dropdown:hover>.dropdown {

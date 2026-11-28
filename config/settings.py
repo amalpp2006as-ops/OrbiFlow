@@ -38,6 +38,7 @@ else:
 
 # Application Definition
 INSTALLED_APPS = [
+    'daphne',
     'rest_framework',
     'organization',
     'accounts',
@@ -45,6 +46,7 @@ INSTALLED_APPS = [
     'careers',
     'django_extensions',
     'projects',
+    'chat',
 
     'django.contrib.admin',
     'django.contrib.auth',
@@ -191,3 +193,12 @@ REST_FRAMEWORK = {
 
 # Default Primary Key
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+
+ASGI_APPLICATION = 'config.asgi.application'
+
+CHANNEL_LAYERS = {
+    'default': {
+        'BACKEND': 'channels.layers.InMemoryChannelLayer',
+    }
+}

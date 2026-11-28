@@ -13,7 +13,6 @@ urlpatterns = [
     path('blog/', views.blog, name='blog'),
     path('blog-details/', views.blog_details, name='blog-details'),
     path('industries/', views.industries, name='industries'),
-    path('careers/', views.careers, name='careers'),
 
     # Role-Based Dashboards
     path('owner-dashboard/', views.owner_dashboard, name='owner-dashboard'),
