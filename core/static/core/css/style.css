@@ -3308,19 +3308,19 @@ ol {
 	white-space: nowrap;
 }
 
-/* REGISTER BUTTON */
-
 .orbiflow-nav .register-btn {
-	background: #222222;
-	color: #4c6681;
-	padding: 12px 23px;
-	border-radius: 30px;
-	display: inline-block;
+    background: #c9cace;
+    color: #0f1011 !important;
+    padding: 12px 23px;
+    border-radius: 30px;
+    border: 1px solid rgba(142, 172, 245, 0.25);
+    display: inline-block;
+    transition: background-color 0.25s ease, color 0.25s ease, transform 0.25s ease;
 }
 
 .orbiflow-nav .register-btn:hover {
-	background: #717475;
-	color: #ffffff;
+    background: #c9cace;
+    color: #1a2c63 !important;
 }
 
 /* DESKTOP */
@@ -6888,7 +6888,6 @@ ol {
     --orbiflow-text-muted: #8292AA;
 }
 
-/* Floating glass header */
 .orbiflow-header,
 .orbiflow-header.scrolled {
     position: fixed;
@@ -6914,63 +6913,56 @@ ol {
     display: flex;
     align-items: center;
     justify-content: flex-start;
-    background: rgba(22, 38, 61, 0.82) !important;
-    border: 1px solid rgba(142, 172, 245, 0.18) !important;
+    background: rgba(255, 255, 255, 0.28) !important;
+    border: 1px solid rgba(255, 255, 255, 0.45) !important;
     border-radius: 35px;
-    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.20) !important;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.12) !important;
     backdrop-filter: blur(16px) !important;
     -webkit-backdrop-filter: blur(16px) !important;
 }
 
 .orbiflow-logo {
-    background: linear-gradient(145deg, #30496D, #19273D);
-    color: var(--orbiflow-text);
-    border: 1px solid rgba(142, 172, 245, 0.25);
+    background: linear-gradient(145deg, #19273D, #0B1424);
+    color: #FFFFFF !important;
+    border: 1px solid rgba(11, 20, 36, 0.25);
 }
 
 .menu-icon {
-    color: var(--orbiflow-text);
+    color: #0B1424;
 }
 
 .orbiflow-nav ul li a,
 .orbiflow-nav .auth-nav li a {
-    color: var(--orbiflow-text-secondary) !important;
+    color: #0B1424 !important;
     font-weight: 600;
     transition: color 0.25s ease, transform 0.25s ease;
 }
 
 .orbiflow-nav ul li a:hover,
-.orbiflow-nav ul li a:focus {
-    color: var(--orbiflow-accent) !important;
+.orbiflow-nav ul li a:focus,
+.orbiflow-nav .auth-nav li a:hover,
+.orbiflow-nav .auth-nav li a:focus {
+    color: #000000 !important;
+    font-weight: 800 !important;
     transform: translateY(-2px);
 }
 
 .orbiflow-nav .dropdown {
-    background: rgba(22, 38, 61, 0.96);
-    border: 1px solid rgba(142, 172, 245, 0.18);
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(11, 20, 36, 0.15);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
 }
 
 .orbiflow-nav .dropdown li a {
-    color: var(--orbiflow-text-secondary) !important;
+    color: #0B1424 !important;
 }
 
 .orbiflow-nav .dropdown li a:hover {
-    background: rgba(142, 172, 245, 0.10);
-    color: var(--orbiflow-text) !important;
-}
-
-.orbiflow-nav .register-btn {
-    background: var(--orbiflow-accent-hover);
-    color: #FFFFFF !important;
-    border: 1px solid rgba(142, 172, 245, 0.25);
-}
-
-.orbiflow-nav .register-btn:hover {
-    background: var(--orbiflow-accent);
-    color: #0B1424 !important;
+    background: rgba(11, 20, 36, 0.08);
+    color: #000000 !important;
+    font-weight: 800 !important;
 }
 
 /* Industries cards */
@@ -7051,3 +7043,8 @@ ol {
         font-size: 23px;
     }
 }
+
+
+
+
+.dept-badge-overdue{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:rgba(239,68,68,.18);border:1px solid rgba(239,68,68,.4);color:#fca5a5;font-size:11px;font-weight:600}

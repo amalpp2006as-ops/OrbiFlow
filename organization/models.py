@@ -32,6 +32,14 @@ class Company(models.Model):
 
 class Department(models.Model):
 
+    DASHBOARD_MODE_CHOICES = [
+    ('product_project', 'Product & Project Management'),
+    ('development', 'Development'),
+    ('qa_security', 'Quality Assurance & Security Testing'),
+    ('client_success', 'Client Success & Delivery'),
+    ('hr', 'Human Resources'),
+    ]
+
 
     company = models.ForeignKey(
         Company,
@@ -42,6 +50,13 @@ class Department(models.Model):
     name = models.CharField(max_length=100)
 
     description = models.TextField(blank=True)
+
+    dashboard_mode = models.CharField(
+        max_length=30,
+        choices=DASHBOARD_MODE_CHOICES,
+        blank=True,
+        default=''
+        )
 
     manager = models.ForeignKey(
         settings.AUTH_USER_MODEL,

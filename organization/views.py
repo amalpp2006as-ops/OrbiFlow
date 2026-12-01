@@ -36,6 +36,8 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.contrib import messages
 from careers.models import JobVacancy, JobApplication
 
+from django.conf import settings
+
 User = get_user_model()
 
 
@@ -282,14 +284,15 @@ def accept_manager_invitation(request, invitation_code):
     # CREATE MANAGER ACCOUNT
     if request.method == 'POST' and request.POST.get('action') == 'create_account':
 
+        otp_required = getattr(settings, 'ENABLE_OTP_VERIFICATION', True)
         registration_data = request.session.get(session_key)
 
-        if not registration_data or not registration_data.get('verified'):
+        if otp_required and (not registration_data or not registration_data.get('verified')):
             return JsonResponse({
                 'success': False,
                 'message': 'Please verify your email before creating your account.'
             })
-
+        
         first_name = request.POST.get('first_name', '').strip()
         last_name = request.POST.get('last_name', '').strip()
         username = request.POST.get('username', '').strip()
@@ -716,6 +719,77 @@ def team_members(request):
 # EMPLOYEE DESIGNATIONS
 
 EMPLOYEE_DESIGNATIONS = {
+    'AI & Automation': [
+        'AI Engineer',
+        'Machine Learning Engineer',
+        'Automation Engineer',
+        'Data Scientist',
+        'Prompt Engineer',
+    ],
+    'Client Success & Delivery': [
+        'Client Success Specialist',
+        'Delivery Coordinator',
+        'Implementation Specialist',
+        'Account Coordinator',
+        'Customer Onboarding Specialist',
+    ],
+    'Cybersecurity': [
+        'Security Analyst',
+        'Penetration Tester',
+        'SOC Analyst',
+        'Vulnerability Researcher',
+        'Information Security Specialist',
+    ],
+    'Finance & Operations': [
+        'Accountant',
+        'Financial Analyst',
+        'Operations Executive',
+        'Billing & Payroll Specialist',
+        'Compliance Analyst',
+    ],
+    'Human Resources': [
+        'HR Executive',
+        'Talent Acquisition Specialist',
+        'People Operations Coordinator',
+        'Recruitment Specialist',
+        'HR Generalist',
+    ],
+    'Product & Project Management': [
+        'Associate Product Manager',
+        'Project Coordinator',
+        'Scrum Master',
+        'Business Analyst',
+        'Product Analyst',
+    ],
+    'Quality Assurance & Security Testing': [
+        'QA Engineer',
+        'Automation Test Engineer',
+        'Manual QA Tester',
+        'Security QA Engineer',
+        'Performance Test Engineer',
+    ],
+    'Sales & Client Relations': [
+        'Business Development Executive',
+        'Client Relations Executive',
+        'Account Executive',
+        'Sales Specialist',
+        'Partnership Coordinator',
+    ],
+    'Software Development': [
+        'Software Developer',
+        'Frontend Developer',
+        'Backend Developer',
+        'Full Stack Developer',
+        'Python Developer',
+        'Django Developer',
+    ],
+    'UI/UX Design': [
+        'UI/UX Designer',
+        'Product Designer',
+        'Web Designer',
+        'Graphic Designer',
+        'Visual Designer',
+    ],
     'Development': [
         'Python Developer',
         'Django Developer',
@@ -725,59 +799,12 @@ EMPLOYEE_DESIGNATIONS = {
         'Software Developer',
         'QA Tester',
     ],
-
-    'UI/UX Design': [
-        'UI/UX Designer',
-        'Graphic Designer',
-        'Product Designer',
-        'Web Designer',
-    ],
-
     'Digital Marketing': [
         'SEO Executive',
         'Social Media Executive',
         'Content Writer',
         'Digital Marketing Executive',
         'Marketing Analyst',
-    ],
-
-    'Cybersecurity': [
-        'Security Analyst',
-        'VAPT Analyst',
-        'Penetration Tester',
-        'SOC Analyst',
-        'Security Engineer',
-    ],
-
-    'IT & Cloud Operations': [
-        'IT Support Engineer',
-        'System Administrator',
-        'Cloud Engineer',
-        'Network Administrator',
-        'DevOps Engineer',
-    ],
-
-    'AI & Automation': [
-        'AI Developer',
-        'Machine Learning Engineer',
-        'Automation Engineer',
-        'Data Analyst',
-    ],
-
-    'Human Resources': [
-        'Recruiter',
-        'HR Executive',
-        'Talent Acquisition Specialist',
-        'HR Coordinator',
-        'Payroll Executive',
-    ],
-
-    'Finance & Accounts': [
-        'Accountant',
-        'Finance Executive',
-        'Accounts Assistant',
-        'Financial Analyst',
-        'Billing Executive',
     ],
 }
 
@@ -1071,9 +1098,10 @@ def accept_employee_invitation(request, invitation_code):
     # CREATE EMPLOYEE ACCOUNT
     if request.method == 'POST' and request.POST.get('action') == 'create_account':
 
+        otp_required = getattr(settings, 'ENABLE_OTP_VERIFICATION', True)
         registration_data = request.session.get(session_key)
 
-        if not registration_data or not registration_data.get('verified'):
+        if otp_required and (not registration_data or not registration_data.get('verified')):
             return JsonResponse({
                 'success': False,
                 'message': 'Please verify your email before creating your account.'

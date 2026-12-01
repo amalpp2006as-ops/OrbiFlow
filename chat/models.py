@@ -2,17 +2,29 @@ import uuid
 from django.conf import settings
 from django.db import models
 from organization.models import Company
+import uuid
+from django.conf import settings
+from django.db import models
+from organization.models import Company, Department
 
 
 class ChatRoom(models.Model):
     ROOM_TYPES = (
         ('ALL_STAFF', 'All Staff'),
         ('MANAGERS', 'Managers Only'),
+        ('DEPARTMENT', 'Department Team'),
         ('DIRECT', 'Direct Message'),
     )
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     company = models.ForeignKey(Company, on_delete=models.CASCADE, related_name='chat_rooms')
+    department = models.ForeignKey(
+        Department,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name='chat_rooms',
+    )
     name = models.CharField(max_length=150)
     room_type = models.CharField(max_length=20, choices=ROOM_TYPES)
     participants = models.ManyToManyField(settings.AUTH_USER_MODEL, related_name='chat_rooms', blank=True)

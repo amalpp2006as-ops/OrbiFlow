@@ -32,7 +32,7 @@ def careers_list(request):
         is_published=True,
         deadline__gte=today
     ).select_related('department')
-    return render(request, 'core/careers.html', {
+    return render(request, 'careers/careers_list.html', {
         'vacancies': vacancies,
         'stats': _get_recruitment_stats(),
     })

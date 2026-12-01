@@ -190,6 +190,8 @@ REST_FRAMEWORK = {
     ],
 }
 
+ENABLE_OTP_VERIFICATION = False
+
 
 # Default Primary Key
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'

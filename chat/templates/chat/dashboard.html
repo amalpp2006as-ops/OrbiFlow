@@ -8,6 +8,19 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://meet.jit.si/external_api.js"></script>
     <style>
+        :root {
+            --dash-bg: #0b1424;
+            --dash-panel: rgba(28, 43, 66, 0.72);
+            --dash-panel-strong: rgba(32, 49, 75, 0.88);
+            --dash-border: rgba(145, 171, 211, 0.16);
+            --dash-text: #f2f5fb;
+            --dash-muted: #aab8ce;
+            --dash-blue: #7ea8f8;
+            --dash-blue-soft: rgba(91, 139, 220, 0.18);
+            --dash-gold: #dfa667;
+            --dash-shadow: 0 18px 50px rgba(0, 0, 0, 0.22);
+        }
+
         * {
             box-sizing: border-box;
             margin: 0;
@@ -16,8 +29,11 @@
         }
 
         body {
-            background: #0F172A;
-            color: #F8FAFC;
+            background:
+                radial-gradient(ellipse at 85% 8%, rgba(71, 107, 165, 0.20), transparent 34%),
+                radial-gradient(ellipse at 12% 90%, rgba(61, 88, 137, 0.12), transparent 32%),
+                var(--dash-bg);
+            color: var(--dash-text);
             height: 100vh;
             overflow: hidden;
             display: flex;
@@ -25,16 +41,19 @@
 
         .sidebar {
             width: 320px;
-            background: #1E293B;
-            border-right: 1px solid #334155;
+            background: rgba(24, 39, 62, 0.84);
+            border-right: 1px solid var(--dash-border);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
             display: flex;
             flex-direction: column;
             height: 100vh;
+            box-shadow: 12px 0 40px rgba(0, 0, 0, 0.14);
         }
 
         .sidebar-header {
             padding: 20px;
-            border-bottom: 1px solid #334155;
+            border-bottom: 1px solid var(--dash-border);
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -43,42 +62,54 @@
         .brand {
             font-size: 18px;
             font-weight: 700;
-            color: #dfa667;
+            color: var(--dash-text);
             text-decoration: none;
+            letter-spacing: -0.4px;
+        }
+
+        .brand span {
+            color: #9bbaff;
         }
 
         .back-link {
             font-size: 12px;
-            color: #94A3B8;
+            color: var(--dash-blue);
             text-decoration: none;
-            border: 1px solid #334155;
-            padding: 4px 10px;
-            border-radius: 6px;
+            border: 1px solid var(--dash-border);
+            background: var(--dash-blue-soft);
+            padding: 5px 11px;
+            border-radius: 8px;
+            transition: all 0.2s ease;
         }
 
         .back-link:hover {
-            color: #F8FAFC;
-            border-color: #dfa667;
+            color: var(--dash-text);
+            border-color: rgba(139, 177, 245, 0.35);
         }
 
         .search-box {
             padding: 12px 16px;
-            border-bottom: 1px solid #334155;
+            border-bottom: 1px solid var(--dash-border);
         }
 
         .search-box input {
             width: 100%;
-            background: #0F172A;
-            border: 1px solid #334155;
-            color: #F8FAFC;
+            background: var(--dash-panel);
+            border: 1px solid var(--dash-border);
+            color: var(--dash-text);
             padding: 9px 12px;
-            border-radius: 8px;
+            border-radius: 10px;
             font-size: 13px;
             outline: none;
+            transition: border-color 0.2s ease;
+        }
+
+        .search-box input::placeholder {
+            color: var(--dash-muted);
         }
 
         .search-box input:focus {
-            border-color: #dfa667;
+            border-color: var(--dash-blue);
         }
 
         .sidebar-list {
@@ -92,7 +123,7 @@
             font-weight: 600;
             text-transform: uppercase;
             letter-spacing: 0.8px;
-            color: #94A3B8;
+            color: var(--dash-muted);
             padding: 10px 8px 6px;
         }
 
@@ -101,27 +132,30 @@
             align-items: center;
             gap: 12px;
             padding: 10px 12px;
-            border-radius: 10px;
+            border-radius: 12px;
+            border: 1px solid transparent;
             cursor: pointer;
-            transition: background 0.15s ease;
+            transition: all 0.2s ease;
             margin-bottom: 4px;
         }
 
         .room-item:hover {
-            background: #334155;
+            background: var(--dash-blue-soft);
+            border-color: rgba(139, 177, 245, 0.2);
         }
 
         .room-item.active {
-            background: rgba(223, 166, 103, 0.16);
-            border: 1px solid rgba(223, 166, 103, 0.4);
+            background: linear-gradient(110deg, rgba(89, 133, 207, 0.30), rgba(78, 112, 169, 0.16));
+            border-color: rgba(139, 177, 245, 0.32);
         }
 
         .avatar {
             width: 38px;
             height: 38px;
-            border-radius: 50%;
-            background: #0F172A;
-            color: #dfa667;
+            border-radius: 12px;
+            background: var(--dash-panel-strong);
+            border: 1px solid var(--dash-border);
+            color: var(--dash-blue);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -137,7 +171,7 @@
         .room-name {
             font-size: 14px;
             font-weight: 600;
-            color: #F8FAFC;
+            color: var(--dash-text);
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -145,7 +179,7 @@
 
         .room-sub {
             font-size: 11px;
-            color: #94A3B8;
+            color: var(--dash-muted);
         }
 
         .chat-main {
@@ -153,14 +187,16 @@
             display: flex;
             flex-direction: column;
             height: 100vh;
-            background: #0F172A;
+            background: transparent;
         }
 
         .chat-header {
             height: 70px;
             padding: 0 24px;
-            background: #1E293B;
-            border-bottom: 1px solid #334155;
+            background: var(--dash-panel);
+            border-bottom: 1px solid var(--dash-border);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -169,12 +205,12 @@
         .chat-header-info h3 {
             font-size: 16px;
             font-weight: 600;
-            color: #F8FAFC;
+            color: var(--dash-text);
         }
 
         .chat-header-info span {
             font-size: 12px;
-            color: #94A3B8;
+            color: var(--dash-muted);
         }
 
         .e2ee-badge {
@@ -182,6 +218,7 @@
             font-size: 11px;
             color: #4ADE80;
             background: rgba(74, 222, 128, 0.12);
+            border: 1px solid rgba(74, 222, 128, 0.25);
             padding: 2px 8px;
             border-radius: 999px;
             margin-left: 8px;
@@ -193,26 +230,26 @@
         }
 
         .call-btn {
-            background: #0F172A;
-            color: #F8FAFC;
-            border: 1px solid #334155;
+            background: var(--dash-panel-strong);
+            color: var(--dash-text);
+            border: 1px solid var(--dash-border);
             padding: 8px 14px;
-            border-radius: 8px;
+            border-radius: 10px;
             font-size: 13px;
             font-weight: 500;
             cursor: pointer;
-            transition: all 0.15s ease;
+            transition: all 0.2s ease;
         }
 
         .call-btn:hover {
-            border-color: #dfa667;
-            color: #dfa667;
+            border-color: var(--dash-blue);
+            color: #9bbaff;
         }
 
         .call-btn.video {
-            background: #dfa667;
-            color: #0F172A;
-            border-color: #dfa667;
+            background: var(--dash-gold);
+            color: #0b1424;
+            border-color: var(--dash-gold);
             font-weight: 600;
         }
 
@@ -232,12 +269,17 @@
         .empty-state {
             margin: auto;
             text-align: center;
-            color: #94A3B8;
-            max-width: 340px;
+            color: var(--dash-muted);
+            max-width: 360px;
+            background: var(--dash-panel);
+            border: 1px solid var(--dash-border);
+            padding: 28px 24px;
+            border-radius: 16px;
+            box-shadow: var(--dash-shadow);
         }
 
         .empty-state h3 {
-            color: #F8FAFC;
+            color: var(--dash-text);
             margin-bottom: 8px;
             font-size: 18px;
         }
@@ -245,7 +287,7 @@
         .msg-row {
             display: flex;
             flex-direction: column;
-            max-width: 68%;
+            max-width: 72%;
         }
 
         .msg-row.mine {
@@ -260,7 +302,7 @@
 
         .msg-sender {
             font-size: 11px;
-            color: #94A3B8;
+            color: var(--dash-muted);
             margin-bottom: 4px;
             padding: 0 4px;
         }
@@ -274,35 +316,38 @@
         }
 
         .msg-row.mine .msg-bubble {
-            background: #dfa667;
-            color: #0F172A;
+            background: var(--dash-gold);
+            color: #0b1424;
             border-bottom-right-radius: 4px;
+            font-weight: 500;
         }
 
         .msg-row.theirs .msg-bubble {
-            background: #1E293B;
-            color: #F8FAFC;
-            border: 1px solid #334155;
+            background: var(--dash-panel-strong);
+            color: var(--dash-text);
+            border: 1px solid var(--dash-border);
             border-bottom-left-radius: 4px;
         }
 
         .msg-time {
             font-size: 10px;
-            color: #94A3B8;
+            color: var(--dash-muted);
             margin-top: 4px;
             padding: 0 4px;
         }
 
         .msg-media img {
             max-width: 280px;
-            border-radius: 10px;
+            border-radius: 12px;
+            border: 1px solid var(--dash-border);
             display: block;
             cursor: pointer;
         }
 
         .msg-media video {
             max-width: 300px;
-            border-radius: 10px;
+            border-radius: 12px;
+            border: 1px solid var(--dash-border);
             display: block;
         }
 
@@ -313,29 +358,30 @@
         }
 
         .call-card {
-            background: #0F172A;
-            border: 1px solid #dfa667;
-            border-radius: 12px;
+            background: var(--dash-panel-strong);
+            border: 1px solid var(--dash-gold);
+            border-radius: 14px;
             padding: 14px 18px;
-            color: #F8FAFC;
+            color: var(--dash-text);
             min-width: 240px;
+            box-shadow: var(--dash-shadow);
         }
 
         .call-card h4 {
             font-size: 14px;
             margin-bottom: 6px;
-            color: #dfa667;
+            color: var(--dash-gold);
         }
 
         .call-card p {
             font-size: 12px;
-            color: #CBD5E1;
+            color: var(--dash-muted);
             margin-bottom: 10px;
         }
 
         .join-call-btn {
-            background: #dfa667;
-            color: #0F172A;
+            background: var(--dash-gold);
+            color: #0b1424;
             border: none;
             padding: 7px 14px;
             border-radius: 8px;
@@ -347,17 +393,19 @@
 
         .chat-input-bar {
             padding: 16px 24px;
-            background: #1E293B;
-            border-top: 1px solid #334155;
+            background: var(--dash-panel);
+            border-top: 1px solid var(--dash-border);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
             display: flex;
             align-items: center;
             gap: 10px;
         }
 
         .icon-btn {
-            background: #0F172A;
-            color: #CBD5E1;
-            border: 1px solid #334155;
+            background: var(--dash-panel-strong);
+            color: var(--dash-muted);
+            border: 1px solid var(--dash-border);
             width: 42px;
             height: 42px;
             border-radius: 10px;
@@ -367,11 +415,12 @@
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
+            transition: all 0.2s ease;
         }
 
         .icon-btn:hover {
-            border-color: #dfa667;
-            color: #dfa667;
+            border-color: var(--dash-blue);
+            color: #9bbaff;
         }
 
         .icon-btn.recording {
@@ -382,28 +431,34 @@
 
         .text-input {
             flex: 1;
-            background: #0F172A;
-            border: 1px solid #334155;
-            color: #F8FAFC;
+            background: var(--dash-panel-strong);
+            border: 1px solid var(--dash-border);
+            color: var(--dash-text);
             padding: 11px 16px;
             border-radius: 10px;
             font-size: 14px;
             outline: none;
+            transition: border-color 0.2s ease;
+        }
+
+        .text-input::placeholder {
+            color: var(--dash-muted);
         }
 
         .text-input:focus {
-            border-color: #dfa667;
+            border-color: var(--dash-blue);
         }
 
         .send-btn {
-            background: #dfa667;
-            color: #0F172A;
+            background: var(--dash-gold);
+            color: #0b1424;
             border: none;
             padding: 11px 20px;
             border-radius: 10px;
             font-size: 14px;
             font-weight: 700;
             cursor: pointer;
+            transition: background 0.2s ease;
         }
 
         .send-btn:hover {
@@ -420,7 +475,7 @@
         .meet-modal {
             position: fixed;
             inset: 0;
-            background: rgba(15, 23, 42, 0.95);
+            background: rgba(11, 20, 36, 0.96);
             z-index: 9999;
             display: none;
             flex-direction: column;
@@ -433,8 +488,8 @@
         .meet-topbar {
             height: 54px;
             padding: 0 20px;
-            background: #1E293B;
-            border-bottom: 1px solid #334155;
+            background: var(--dash-panel-strong);
+            border-bottom: 1px solid var(--dash-border);
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -445,7 +500,7 @@
             color: #FFFFFF;
             border: none;
             padding: 6px 14px;
-            border-radius: 6px;
+            border-radius: 8px;
             font-size: 13px;
             font-weight: 600;
             cursor: pointer;
@@ -458,9 +513,9 @@
 
         .mobile-back-btn {
             display: none;
-            background: #0F172A;
-            color: #F8FAFC;
-            border: 1px solid #334155;
+            background: var(--dash-panel-strong);
+            color: var(--dash-text);
+            border: 1px solid var(--dash-border);
             padding: 6px 10px;
             border-radius: 8px;
             font-size: 13px;
@@ -537,21 +592,21 @@
     {% else %}
     <aside class="sidebar">
         <div class="sidebar-header">
-            <a href="/owner-dashboard/" class="brand">OrbiFlow Chat</a>
-            <a href="/owner-dashboard/" class="back-link">Dashboard</a>
+            <a href="{% url 'dashboard-redirect' %}" class="brand">Orbi<span>Flow</span></a>
+            <a href="{% url 'dashboard-redirect' %}" class="back-link">Dashboard</a>
         </div>
         <div class="search-box">
             <input type="text" id="staffSearch" placeholder="Search staff or groups...">
         </div>
         <div class="sidebar-list">
-            <div class="section-label">Company Groups</div>
+            <div class="section-label">Team & Company Groups</div>
             {% for room in group_rooms %}
-            <div class="room-item" data-room-id="{{ room.id }}" data-room-name="{{ room.name }}"
+            <div class="room-item" data-room-id="{{ room.id }}" data-room-name="{{ room.display_name }}"
                 data-room-type="{{ room.room_type }}"
-                onclick="openRoom('{{ room.id }}', '{{ room.name|escapejs }}', '{{ room.room_type }}', this)">
-                <div class="avatar">{% if room.room_type == 'MANAGERS' %}M{% else %}A{% endif %}</div>
+                onclick="openRoom('{{ room.id }}', '{{ room.display_name|escapejs }}', '{{ room.room_type }}', this)">
+                <div class="avatar">{% if room.room_type == 'MANAGERS' %}M{% elif room.room_type == 'DEPARTMENT' %}D{%else %}G{% endif %}</div>
                 <div class="room-meta">
-                    <div class="room-name">{{ room.name }}</div>
+                    <div class="room-name">{{ room.display_name }}</div>
                     <div class="room-sub">{{ room.participants.count }} members</div>
                 </div>
             </div>
@@ -577,7 +632,7 @@
             <button class="mobile-back-btn" onclick="document.body.classList.remove('chat-open')">&#8592; Back</button>
             <div class="chat-header-info">
                 <h3 id="activeRoomTitle">Select a conversation <span class="e2ee-badge">E2E Encrypted</span></h3>
-                <span id="activeRoomSub">Choose a group or staff member from the left</span>
+                <span id="activeRoomSub">Choose a group or team member from the left</span>
             </div>
             <div class="header-actions" id="callActions" style="display: none;">
                 <button class="call-btn" onclick="startCall('audio')">Audio Call</button>
@@ -588,8 +643,8 @@
         <div class="messages-feed" id="messagesFeed">
             <div class="empty-state">
                 <h3>OrbiFlow Secure Communication</h3>
-                <p>Messages are end-to-end encrypted in your browser. Select All Staff, Managers Hub, or any team member
-                    to start.</p>
+                <p>Messages are end-to-end encrypted in your browser. Select a team group or an allowed member to start.
+                </p>
             </div>
         </div>
 
@@ -756,6 +811,10 @@
             setActiveItem(el);
             const res = await fetch(`/chat/dm/${userId}/`);
             const data = await res.json();
+            if (!res.ok) {
+                alert(data.error || 'Unable to start direct message.');
+                return;
+            }
             openRoom(data.room_id, data.name, 'DIRECT', el);
         }
 
